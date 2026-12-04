@@ -16,7 +16,7 @@ capture sustained alt-versus-BTC trends while keeping drawdowns shallow:
 
 * It keeps its own ledger (cash, positions, pending orders) so it knows its
   approximate holdings and position weights at every decision.
-* Entries are slow and selective: every 32 steps it ranks the assets by a
+* Entries are slow and selective: every 48 steps it ranks the assets by a
   volatility-normalised momentum (48-step return over its own volatility)
   and only buys assets that are above their 96-step EMA with positive
   momentum. Total exposure is capped and scaled by trend strength, and is
@@ -47,9 +47,9 @@ STEP_MS = 900_000
 MOMENTUM_STEPS = 48        # lookback for the trend return (12 hours)
 EMA_STEPS = 96             # slow trend filter (24 hours)
 VOL_STEPS = 48             # window for realised volatility
-REBALANCE_EVERY = 32       # entry decisions only every 32 steps (8 hours)
+REBALANCE_EVERY = 48       # entry decisions only every 48 steps (12 hours)
 WARMUP_STEPS = 48          # no entries before this many steps of history
-MAX_EXPOSURE = 0.85        # cap on the share of holdings in alt assets
+MAX_EXPOSURE = 0.80        # cap on the share of holdings in alt assets
 STRENGTH_FULL = 1.5        # average strength at which exposure reaches the cap
 TRAILING_STOP = 0.06       # exit a position 6% below its highest close
 DRAWDOWN_GUARD = 0.06      # flatten everything at a 6% portfolio drawdown
@@ -279,11 +279,16 @@ class Bot:
 
         # Fallback: an entry with no filled trade takes no prize, so buy a
         # minimum position in the strongest asset if nothing ever qualified.
+        # Strength (momentum over noise) picks a live trend when one exists;
+        # total return is only the tie-breaker when every trend is dead.
         if (self.book.trades == 0 and not self.book.pending
                 and FALLBACK_STEP <= self.step <= LAST_BUY_STEP):
-            best = max(UNIVERSE, key=lambda name: (
-                self.closes[name][-1] / self.closes[name][0]
-                if self.closes[name] else 0.0))
+            def fallback_key(name):
+                if not self.closes[name]:
+                    return (0, 0.0)
+                total = self.closes[name][-1] / self.closes[name][0]
+                return (1, self.strength(name)) if self.momentum(name) > 0 else (0, total)
+            best = max(UNIVERSE, key=fallback_key)
             if asset == best:
                 return self.book.buy_to(asset, 0.20)
 

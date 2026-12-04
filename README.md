@@ -13,9 +13,9 @@ final BTC times one minus the worst drawdown.
 
 ## Approach
 
-Slow, selective entries and fast exits: every 32 steps the bot ranks the
+Slow, selective entries and fast exits: every 48 steps the bot ranks the
 assets by volatility-normalised 48-step momentum, buys only those above
-their 96-step EMA, caps total exposure at 85% scaled by trend strength,
+their 96-step EMA, caps total exposure at 80% scaled by trend strength,
 and protects positions with a 6% trailing stop, a trend-break exit and a
 6% portfolio drawdown guard. See [STRATEGY.md](STRATEGY.md) for the full
 description.

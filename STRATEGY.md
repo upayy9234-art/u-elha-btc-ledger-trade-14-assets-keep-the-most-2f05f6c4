@@ -18,14 +18,14 @@ least 20 points away from its target weight.
 
 ## Entries (slow)
 
-Entry decisions happen every 32 steps (8 hours), after a 48-step warmup.
+Entry decisions happen every 48 steps (12 hours), after a 48-step warmup.
 An asset qualifies when its 48-step momentum is positive and its close is
 above its 96-step EMA. Qualifying assets are ranked by a
 volatility-normalised momentum: the 48-step return divided by the realised
 volatility of the last 48 log returns, scaled by the square root of the
 lookback — a t-statistic-like measure of how real the trend is.
 
-Total exposure is capped at 85% of holdings and scaled by the average
+Total exposure is capped at 80% of holdings and scaled by the average
 strength of the qualifying assets (full size only when the average strength
 reaches 1.5), then split across them in proportion to their strength. Weak
 or noisy trends therefore get small positions or none at all; the bot would
